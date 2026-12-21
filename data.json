@@ -29,8 +29,14 @@
       "cents": 122764940,
       "count": 15922,
       "source": "betterplace API"
+    },
+    {
+      "time": "2026-12-21T10:11:06.449514+00:00",
+      "cents": 123206206,
+      "count": 15990,
+      "source": "betterplace API"
     }
   ],
   "closed_at": null,
-  "visible_error": "Incomplete donation archive: 100"
+  "visible_error": "Duplicate donation during pagination; retry next run"
 }
