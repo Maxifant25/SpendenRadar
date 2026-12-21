@@ -41,12 +41,18 @@
       "cents": 123865673,
       "count": 16086,
       "source": "betterplace API"
+    },
+    {
+      "time": "2026-12-21T11:56:17.888525+00:00",
+      "cents": 124308012,
+      "count": 16162,
+      "source": "betterplace API"
     }
   ],
   "closed_at": null,
   "visible_2026": {
-    "as_of": "2026-12-21T11:08:44.204743+00:00",
-    "records": 16086,
+    "as_of": "2026-12-21T11:59:46.405109+00:00",
+    "records": 16162,
     "points": [
       {
         "day": "2026-11-29",
@@ -182,9 +188,9 @@
       },
       {
         "day": "2026-12-21",
-        "cents": 111586737,
-        "count": 645,
-        "known": 568
+        "cents": 111984876,
+        "count": 721,
+        "known": 634
       }
     ]
   }
