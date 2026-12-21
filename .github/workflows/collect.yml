@@ -1,6 +1,15 @@
 name: SpendenRadar
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - index.html
+      - version.json
+      - manifest.webmanifest
+      - icon.svg
+      - sw.js
+      - .github/workflows/collect.yml
   schedule:
     - cron: '13,43 * * * *'
 permissions:
@@ -16,8 +25,10 @@ jobs:
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
-      - run: python3 collect.py
-      - run: |
+      - if: github.event_name != 'push'
+        run: python3 collect.py
+      - if: github.event_name != 'push'
+        run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data.json
