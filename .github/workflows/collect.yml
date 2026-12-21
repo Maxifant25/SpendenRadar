@@ -25,7 +25,7 @@ jobs:
           git push
       - run: |
           mkdir -p site
-          cp index.html data.json manifest.webmanifest icon.svg sw.js site/
+          cp index.html data.json manifest.webmanifest icon.svg sw.js version.json site/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
