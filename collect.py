@@ -16,6 +16,8 @@ def visible_series():
     url='https://api.betterplace.org/de/api_v4/fundraising_events/58100/opinions.json?per_page=100'
     seen=set()
     days={}
+    minutes={}
+    cutoff=datetime.datetime.now(datetime.timezone.utc)-datetime.timedelta(days=3)
     for page in range(1000):
         with urllib.request.urlopen(urllib.request.Request(url,headers={'User-Agent':'SpendenRadar/0.4','Accept':'application/json'}),timeout=30) as resp:
             obj=json.load(resp)
@@ -33,6 +35,12 @@ def visible_series():
             d[0]+=amount or 0
             d[1]+=1
             d[2]+=amount is not None
+            if t>=cutoff:
+                minute=t.astimezone(datetime.timezone.utc).replace(second=0,microsecond=0).isoformat()
+                m=minutes.setdefault(minute,[0,0,0])
+                m[0]+=amount or 0
+                m[1]+=1
+                m[2]+=amount is not None
         if rows and len(seen)==before: raise ValueError('Pagination stalled: no new records')
         links=obj.get('links',[])
         nxt=next((x.get('href') for x in links if x.get('rel')=='next'),None) if isinstance(links,list) else links.get('next')
@@ -50,7 +58,7 @@ def visible_series():
     for day,values in sorted(days.items()):
         total+=values[0]
         points.append({'day':day,'cents':total,'count':values[1],'known':values[2]})
-    return {'as_of':datetime.datetime.now(datetime.timezone.utc).isoformat(),'records':len(seen),'points':points}
+    return {'as_of':datetime.datetime.now(datetime.timezone.utc).isoformat(),'records':len(seen),'points':points,'minutes':[[k,*v] for k,v in sorted(minutes.items())],'minute_coverage_start':cutoff.isoformat()}
 try:
     data['visible_2026']=visible_series()
     data.pop('visible_error',None)
