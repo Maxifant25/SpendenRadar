@@ -20,9 +20,10 @@ def visible_series():
         with urllib.request.urlopen(urllib.request.Request(url,headers={'User-Agent':'SpendenRadar/0.4','Accept':'application/json'}),timeout=30) as resp:
             obj=json.load(resp)
         rows=obj['data']
+        before=len(seen)
         for row in rows:
             ident=row['id']
-            if ident in seen: raise ValueError('Duplicate donation during pagination; retry next run')
+            if ident in seen: continue
             seen.add(ident)
             t=datetime.datetime.fromisoformat(row['created_at'].replace('Z','+00:00'))
             day=t.astimezone(ZoneInfo('Europe/Berlin')).date().isoformat()
@@ -32,13 +33,14 @@ def visible_series():
             d[0]+=amount or 0
             d[1]+=1
             d[2]+=amount is not None
+        if rows and len(seen)==before: raise ValueError('Pagination stalled: no new records')
         links=obj.get('links',[])
         nxt=next((x.get('href') for x in links if x.get('rel')=='next'),None) if isinstance(links,list) else links.get('next')
         if isinstance(nxt,dict): nxt=nxt.get('href')
         if not nxt and len(rows)==100:
             nxt='https://api.betterplace.org/de/api_v4/fundraising_events/58100/opinions.json?per_page=100&page='+str(page+2)
         if not nxt:
-            if len(seen)<14039: raise ValueError('Incomplete donation archive: '+str(len(seen)))
+            if len(seen)<max(14039, c-100): raise ValueError('Incomplete donation archive: '+str(len(seen)))
             break
         url=urllib.parse.urljoin(url,nxt)
         if urllib.parse.urlparse(url).hostname!='api.betterplace.org': raise ValueError('Unexpected pagination host')
