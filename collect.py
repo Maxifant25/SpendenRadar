@@ -9,3 +9,48 @@ if type(a) is not int or type(c) is not int or min(a,c)<0: raise ValueError('Inv
 data['snapshots'].append({'time':datetime.datetime.now(datetime.timezone.utc).isoformat(),'cents':a,'count':c,'source':'betterplace API'})
 data['closed_at']=obj.get('closed_at')
 p.write_text(json.dumps(data,indent=2)+'\n')
+
+import urllib.parse
+from zoneinfo import ZoneInfo
+def visible_series():
+    url='https://api.betterplace.org/de/api_v4/fundraising_events/58100/opinions.json?per_page=100'
+    seen=set()
+    days={}
+    for page in range(1000):
+        with urllib.request.urlopen(urllib.request.Request(url,headers={'User-Agent':'SpendenRadar/0.4','Accept':'application/json'}),timeout=30) as resp:
+            obj=json.load(resp)
+        rows=obj['data']
+        for row in rows:
+            ident=row['id']
+            if ident in seen: raise ValueError('Duplicate donation during pagination; retry next run')
+            seen.add(ident)
+            t=datetime.datetime.fromisoformat(row['created_at'].replace('Z','+00:00'))
+            day=t.astimezone(ZoneInfo('Europe/Berlin')).date().isoformat()
+            amount=row.get('donated_amount_in_cents')
+            if amount is not None and type(amount) is not int: raise ValueError('Invalid donation amount')
+            d=days.setdefault(day,[0,0,0])
+            d[0]+=amount or 0
+            d[1]+=1
+            d[2]+=amount is not None
+        links=obj.get('links',[])
+        nxt=next((x.get('href') for x in links if x.get('rel')=='next'),None) if isinstance(links,list) else links.get('next')
+        if isinstance(nxt,dict): nxt=nxt.get('href')
+        if not nxt:
+            if len(seen)<14039: raise ValueError('Incomplete donation archive: '+str(len(seen)))
+            break
+        url=urllib.parse.urljoin(url,nxt)
+        if urllib.parse.urlparse(url).hostname!='api.betterplace.org': raise ValueError('Unexpected pagination host')
+    else: raise ValueError('Pagination limit')
+    total=0
+    points=[]
+    for day,values in sorted(days.items()):
+        total+=values[0]
+        points.append({'day':day,'cents':total,'count':values[1],'known':values[2]})
+    return {'as_of':datetime.datetime.now(datetime.timezone.utc).isoformat(),'records':len(seen),'points':points}
+try:
+    data['visible_2026']=visible_series()
+    data.pop('visible_error',None)
+except Exception as exc:
+    data['visible_error']=str(exc)
+    print('Visible series not refreshed:',exc)
+p.write_text(json.dumps(data,indent=2)+'\n')
