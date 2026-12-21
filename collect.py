@@ -35,6 +35,8 @@ def visible_series():
         links=obj.get('links',[])
         nxt=next((x.get('href') for x in links if x.get('rel')=='next'),None) if isinstance(links,list) else links.get('next')
         if isinstance(nxt,dict): nxt=nxt.get('href')
+        if not nxt and len(rows)==100:
+            nxt='https://api.betterplace.org/de/api_v4/fundraising_events/58100/opinions.json?per_page=100&page='+str(page+2)
         if not nxt:
             if len(seen)<14039: raise ValueError('Incomplete donation archive: '+str(len(seen)))
             break
