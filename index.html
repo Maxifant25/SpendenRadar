@@ -11,7 +11,7 @@ row('Einzelspenden',v?.minute_coverage_end||v?.as_of,d.visible_error,v?num(v.rec
 let p=document.createElement('div');p.className='healthline';let fullAge=h.last_full_at?(Date.now()-Date.parse(h.last_full_at))/3600000:Infinity;let fd=document.createElement('span');fd.className='healthdot';fd.style.background=h.full_error||fullAge>30?'#b42318':fullAge>24?'#a65d00':'#167c68';let ft=document.createElement('span');ft.textContent='Vollabgleich: '+(h.last_full_at?date(h.last_full_at):'noch nicht bestätigt')+(fullAge>24?' · ausstehend':'')+(h.full_error?' · letzter Versuch fehlgeschlagen: '+h.full_error:'')+(v?.mode?' · letzter Abruf: '+(v.mode==='full'?'Vollabgleich':'inkrementell')+' ('+v.pages+' Seiten)':'');p.append(fd,ft);root.append(p);
 let q=document.createElement('p');q.className='momentum-date';q.textContent=v?.api_records!==undefined?'Plausibilität: '+(v.records===v.api_records?'Anzahl beim Abruf vollständig ('+num(v.records)+')':'Anzahl weicht ab'):'Plausibilität: Altbestand, noch nicht nach neuem Verfahren geprüft';if(a&&v)q.textContent+=' · Differenz zum offiziellen Archiv: '+num(a.count-v.records)+' Vorgänge (ggf. unterschiedliche Abrufzeiten)';root.append(q);
 }
-const ARCHIVE_URL='https://raw.githubusercontent.com/Maxifant25/SpendenRadar/main/data.json',ARCHIVE_KEY='spendenradar-archive-v1';
+const ARCHIVE_URL='https://raw.githubusercontent.com/Maxifant25/SpendenRadar/refs/heads/main/data.json',ARCHIVE_KEY='spendenradar-archive-v1';
 let archiveMemory=null,archiveInFlight=null;
 function validateArchive(d){
 const validInt=n=>Number.isSafeInteger(n)&&n>=0,validDate=t=>typeof t==='string'&&Number.isFinite(Date.parse(t));
