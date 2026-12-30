@@ -1097,6 +1097,12 @@
       "cents": 191440600,
       "count": 23369,
       "source": "betterplace API"
+    },
+    {
+      "time": "2026-12-30T11:54:40.299047+00:00",
+      "cents": 196135204,
+      "count": 23710,
+      "source": "betterplace API"
     }
   ],
   "closed_at": null,
@@ -9514,5 +9520,6 @@
       ]
     ],
     "minute_coverage_start": "2026-12-27T03:46:51.823166+00:00"
-  }
+  },
+  "visible_error": "HTTP Error 521: <none>"
 }
