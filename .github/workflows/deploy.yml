@@ -1,0 +1,51 @@
+name: SpendenRadar – Web-App veröffentlichen
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - index.html
+      - version.json
+      - manifest.webmanifest
+      - icon.svg
+      - sw.js
+      - .github/workflows/deploy.yml
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: spendenradar
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Validate static app and fallback archive
+        run: |
+          python3 - <<'PYCODE'
+          import json
+          v = json.load(open("version.json"))["version"]
+          assert "Web-App V" + v in open("index.html").read()
+          d = json.load(open("data.json"))
+          assert d["snapshots"] and d["visible_2026"]["records"] > 0
+          PYCODE
+      - run: |
+          mkdir -p site
+          cp index.html data.json manifest.webmanifest icon.svg sw.js version.json site/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deployment
