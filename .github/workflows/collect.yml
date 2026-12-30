@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths:
       - collect.py
+      - data.json
+      - test_collect.py
       - index.html
       - version.json
       - manifest.webmanifest
@@ -26,6 +28,9 @@ jobs:
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
+      - run: python3 -m unittest -v test_collect
       - if: github.event_name != 'push' || contains(github.event.head_commit.message, '[collect]')
         run: python3 collect.py
       - if: github.event_name != 'push' || contains(github.event.head_commit.message, '[collect]')
@@ -50,3 +55,4 @@ jobs:
     steps:
       - uses: actions/deploy-pages@v4
         id: deployment
+
